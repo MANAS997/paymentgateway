@@ -4,10 +4,16 @@ package com.example.paymentgateway.merchant.entity;
 import com.example.paymentgateway.common.enums.BusinessType;
 import com.example.paymentgateway.common.enums.MerchantStatus;
 import jakarta.persistence.*;
+import lombok.*;
 
 import java.util.UUID;
 
 @Entity
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 @Table(name = "merchant")
 public class Merchant {
     @Id

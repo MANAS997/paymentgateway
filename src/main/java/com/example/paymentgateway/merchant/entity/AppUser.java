@@ -2,11 +2,17 @@ package com.example.paymentgateway.merchant.entity;
 
 import com.example.paymentgateway.common.enums.UserRole;
 import jakarta.persistence.*;
+import lombok.*;
 
 import java.util.UUID;
 
 @Entity
-@Table(name = "app_user")
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+@Table(name = "app_user")//to setup the app_user with merchant
 public class AppUser {
 
     @Id
@@ -25,7 +31,8 @@ public class AppUser {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private UserRole role;
+    private UserRole role;//customer or owner of business
 
 
 }
+//@data comes with hashcode etc. we don't want it so we're writing getter and setters

@@ -1,0 +1,70 @@
+package com.example.paymentgateway.merchant.service.impl;
+
+import com.example.paymentgateway.common.enums.MerchantStatus;
+import com.example.paymentgateway.common.enums.UserRole;
+import com.example.paymentgateway.common.exceptions.DuplicateResourceException;
+import com.example.paymentgateway.merchant.dto.request.MerchantSignupRequest;
+import com.example.paymentgateway.merchant.dto.response.MerchantResponse;
+import com.example.paymentgateway.merchant.entity.AppUser;
+import com.example.paymentgateway.merchant.entity.Merchant;
+import com.example.paymentgateway.merchant.repository.AppUserRepository;
+import com.example.paymentgateway.merchant.repository.MerchantRepository;
+import com.example.paymentgateway.merchant.service.AuthService;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class AuthServiceImpl implements AuthService {
+
+    private final AppUserRepository appUserRepository;
+    private final MerchantRepository merchantRepository;
+
+    @Override
+    @Transactional
+    public MerchantResponse signup(MerchantSignupRequest request) {
+        if (merchantRepository.existsByEmail(request.email())) {
+            throw new DuplicateResourceException("DUPLICATE_MERCHANT_EMAIL",
+                    "Merchant with email already exists: " + request.email());
+        }
+
+        Merchant merchant = Merchant.builder()
+                .businessName(request.businessName())
+                .businessType(request.businessType())
+                .name(request.name())
+                .email(request.email())
+                .status(MerchantStatus.PENDING_KYC)
+                .build();
+        merchant = merchantRepository.save(merchant);
+        //merchant or business owner can also be the app user
+
+//as soon as the merchant is created the app user will also be created,here
+        AppUser appUser = AppUser.builder()//in the table of app user,role or app user = customer or owner
+                .email(request.email())
+                .merchant(merchant)
+                .passwordHash(request.password()) // TODO: encrypt using Bcrypt
+                .role(UserRole.OWNER)
+                .build();
+        appUserRepository.save(appUser);
+// ** see the return statement to know what the flow is doing,like here
+        return new MerchantResponse(merchant.getId(), merchant.getName(),
+                merchant.getEmail(), merchant.getBusinessName(),
+                merchant.getBusinessType(), merchant.getStatus());
+    }
+}
+/*Merchant table
+
+id                     business_name         name
+1                 Rahul Electronics         Rahul
+
+AppUser table
+
+id               email                   role         merchant_id
+
+101            rahul@gmail.com           OWNER           1
+
+102           priya@gmail.com           CUSTOMER       NULL
+*/
