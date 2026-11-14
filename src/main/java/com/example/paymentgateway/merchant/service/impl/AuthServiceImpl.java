@@ -7,6 +7,7 @@ import com.example.paymentgateway.merchant.dto.request.MerchantSignupRequest;
 import com.example.paymentgateway.merchant.dto.response.MerchantResponse;
 import com.example.paymentgateway.merchant.entity.AppUser;
 import com.example.paymentgateway.merchant.entity.Merchant;
+import com.example.paymentgateway.merchant.mapper.MerchantMapper;
 import com.example.paymentgateway.merchant.repository.AppUserRepository;
 import com.example.paymentgateway.merchant.repository.MerchantRepository;
 import com.example.paymentgateway.merchant.service.AuthService;
@@ -22,6 +23,7 @@ public class AuthServiceImpl implements AuthService {
 
     private final AppUserRepository appUserRepository;
     private final MerchantRepository merchantRepository;
+    private final MerchantMapper merchantMapper;
 
     @Override
     @Transactional
@@ -31,13 +33,8 @@ public class AuthServiceImpl implements AuthService {
                     "Merchant with email already exists: " + request.email());
         }
 
-        Merchant merchant = Merchant.builder()
-                .businessName(request.businessName())
-                .businessType(request.businessType())
-                .name(request.name())
-                .email(request.email())
-                .status(MerchantStatus.PENDING_KYC)
-                .build();
+        Merchant merchant = merchantMapper.toEntityFromSignUpRequest(request);
+        merchant.setStatus(MerchantStatus.PENDING_KYC);
         merchant = merchantRepository.save(merchant);
         //merchant or business owner can also be the app user
 
@@ -50,9 +47,7 @@ public class AuthServiceImpl implements AuthService {
                 .build();
         appUserRepository.save(appUser);
 // ** see the return statement to know what the flow is doing,like here
-        return new MerchantResponse(merchant.getId(), merchant.getName(),
-                merchant.getEmail(), merchant.getBusinessName(),
-                merchant.getBusinessType(), merchant.getStatus());
+        return merchantMapper.toResponse(merchant);
     }
 }
 /*Merchant table

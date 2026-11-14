@@ -13,7 +13,10 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@Table(name = "api_key")
+@Table(name = "api_key",
+        indexes = {//added indexing for fast access
+                @Index(name = "idx_api_key_merchant_env", columnList = "merchant_id, environment, enabled")
+        })
 public class ApiKey {
 
     @Id
