@@ -1,6 +1,7 @@
 package com.example.paymentgateway.payment.Service.impl;
 
 import com.example.paymentgateway.common.enums.OrderStatus;
+import com.example.paymentgateway.common.enums.PaymentEvent;
 import com.example.paymentgateway.common.enums.PaymentStatus;
 import com.example.paymentgateway.common.exceptions.BusinessRuleViolationException;
 import com.example.paymentgateway.common.exceptions.ResourceNotFoundException;
@@ -15,11 +16,13 @@ import com.example.paymentgateway.payment.gateway.dto.PaymentResult;
 import com.example.paymentgateway.payment.mapper.PaymentMapper;
 import com.example.paymentgateway.payment.repository.OrderRepository;
 import com.example.paymentgateway.payment.repository.PaymentRepository;
+import com.example.paymentgateway.payment.statemachine.PaymentTransitionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Service
@@ -31,6 +34,8 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentRepository paymentRepository;
     private final PaymentGatewayRouter paymentGatewayRouter;
     private final PaymentMapper paymentMapper;
+    private final PaymentTransitionService paymentTransitionService;
+
 
     @Override
     @Transactional()
@@ -65,14 +70,45 @@ public class PaymentServiceImpl implements PaymentService {
         switch (result) {
             case PaymentResult.Pending pending -> payment.setProcessorReference(pending.registrationRef());
             case PaymentResult.Failure failure -> {
-                payment.setStatus(PaymentStatus.FAILED);
+                paymentTransitionService.apply(payment, PaymentEvent.AUTHORIZE_FAIL);
                 payment.setErrorCode(failure.errorCode());
                 payment.setErrorDescription(failure.errorDescription());
             }
+            case PaymentResult.Success success -> {}
         }
 
         payment = paymentRepository.save(payment);
         orderRepository.save(order);
+
+// TODO: send an outbox (kafka event)
+
+        return paymentMapper.toResponse(payment);
+    }
+
+    @Override
+    public PaymentResponse capture(UUID merchantId, UUID paymentId) {
+
+        Payment payment = paymentRepository.findByIdAndMerchantId(paymentId, merchantId)
+                .orElseThrow(() -> new ResourceNotFoundException("Payment", paymentId));
+
+        paymentTransitionService.apply(payment, PaymentEvent.CAPTURE_REQUEST);
+
+        PaymentResult paymentResult = paymentGatewayRouter.capture(payment.getMethod(), paymentId);
+
+        if(paymentResult instanceof  PaymentResult.Success success) {
+            paymentTransitionService.apply(payment, PaymentEvent.CAPTURE_SUCCESS);
+            payment.setCapturedAt(LocalDateTime.now());
+            log.info("Payment captured, paymentID: {}", paymentId);
+        } else if(paymentResult instanceof  PaymentResult.Failure failure) {
+            paymentTransitionService.apply(payment, PaymentEvent.CAPTURE_FAIL);
+            payment.setErrorCode(failure.errorCode());
+            payment.setErrorDescription(failure.errorDescription());
+            log.warn("Payment capture failed, paymentID: {}", paymentId);
+        }
+
+        payment = paymentRepository.save(payment);
+
+//        TODO: send an outbox (kafka event)
 
         return paymentMapper.toResponse(payment);
     }
