@@ -4,6 +4,7 @@ import com.example.paymentgateway.common.entity.Money;
 import com.example.paymentgateway.common.enums.PaymentMethod;
 import com.example.paymentgateway.common.enums.PaymentStatus;
 import jakarta.persistence.*;
+import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -12,6 +13,11 @@ import java.util.Map;
 import java.util.UUID;
 
 @Entity
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 @Table(name = "payment")
 public class Payment {
 

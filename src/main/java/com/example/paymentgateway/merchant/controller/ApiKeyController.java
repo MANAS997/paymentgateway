@@ -2,6 +2,7 @@ package com.example.paymentgateway.merchant.controller;
 
 import com.example.paymentgateway.merchant.dto.request.CreateApiKeyRequest;
 import com.example.paymentgateway.merchant.dto.response.ApiKeyCreateResponse;
+import com.example.paymentgateway.merchant.dto.response.ApiKeyResponse;
 import com.example.paymentgateway.merchant.service.ApiKeyService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -24,6 +26,22 @@ public class ApiKeyController {
         //@valid to validate the fields according to constraints in the record
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(apiKeyService.create(merchantId, request));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<ApiKeyResponse>> listByMerchant(@PathVariable UUID merchantId) {
+        return ResponseEntity.ok(apiKeyService.listByMerchant(merchantId));
+    }
+
+    @DeleteMapping("/keyId")
+    public ResponseEntity<Void> revoke(@PathVariable UUID merchantId, @PathVariable UUID keyId) {
+        apiKeyService.revoke(merchantId, keyId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{keyId}/rotate")
+    public ResponseEntity<ApiKeyCreateResponse> rotateKey(@PathVariable UUID merchantId, @PathVariable UUID keyId) {
+        return ResponseEntity.ok(apiKeyService.rotate(merchantId, keyId));
     }
 
 }

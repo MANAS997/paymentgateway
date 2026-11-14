@@ -10,7 +10,7 @@ import com.example.paymentgateway.merchant.entity.Merchant;
 import com.example.paymentgateway.merchant.repository.AppUserRepository;
 import com.example.paymentgateway.merchant.repository.MerchantRepository;
 import com.example.paymentgateway.merchant.service.AuthService;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

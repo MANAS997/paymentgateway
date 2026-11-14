@@ -30,6 +30,10 @@ public class ApiKey {
     @Column(nullable = false, length = 200)
     private String keySecretHash;
 
+    @Column(length = 200)
+    private String previousKeySecretHash;//this is used when we do api-key rotation
+
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
     private Environment environment;
@@ -40,5 +44,5 @@ public class ApiKey {
 
     private java.time.LocalDateTime lastUsedAt;
     private java.time.LocalDateTime rotatedAt;
-    private java.time.LocalDateTime gracePeriodExpiresAt;
+    private java.time.LocalDateTime gracePeriodExpiresAt;//time for which the previous key will be valid
 }

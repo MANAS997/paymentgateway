@@ -3,6 +3,7 @@ package com.example.paymentgateway.payment.entity;
 import com.example.paymentgateway.common.entity.Money;
 import com.example.paymentgateway.common.enums.OrderStatus;
 import jakarta.persistence.*;
+import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -11,6 +12,11 @@ import java.util.Map;
 import java.util.UUID;
 
 @Entity
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 @Table(name = "order_record")
 public class OrderRecord {
 
@@ -30,7 +36,12 @@ public class OrderRecord {
     private OrderStatus orderStatus = OrderStatus.CREATED;
 
     @Column(nullable = false)
+    @Builder.Default//use to maintain default value of field while creating the object using builder pattern
     private Integer attempts = 0;
+
+    @Column(length = 100)
+    private String receipt;
+
 
     @JdbcTypeCode((SqlTypes.JSON))
     @Column(columnDefinition = "jsonb")
