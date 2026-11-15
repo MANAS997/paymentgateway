@@ -74,7 +74,13 @@ public class PaymentServiceImpl implements PaymentService {
                 payment.setErrorCode(failure.errorCode());
                 payment.setErrorDescription(failure.errorDescription());
             }
-            case PaymentResult.Success success -> {}
+            case PaymentResult.Success success -> {
+
+                log.warn("Invalid State");
+                return null;
+            }
+
+
         }
 
         payment = paymentRepository.save(payment);
