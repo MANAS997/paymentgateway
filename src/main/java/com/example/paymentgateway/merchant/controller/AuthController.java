@@ -1,6 +1,8 @@
 package com.example.paymentgateway.merchant.controller;
 
+import com.example.paymentgateway.merchant.dto.request.LoginRequest;
 import com.example.paymentgateway.merchant.dto.request.MerchantSignupRequest;
+import com.example.paymentgateway.merchant.dto.response.LoginResponse;
 import com.example.paymentgateway.merchant.dto.response.MerchantResponse;
 import com.example.paymentgateway.merchant.service.AuthService;
 import jakarta.validation.Valid;

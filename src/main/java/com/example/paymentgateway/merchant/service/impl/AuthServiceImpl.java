@@ -3,7 +3,10 @@ package com.example.paymentgateway.merchant.service.impl;
 import com.example.paymentgateway.common.enums.MerchantStatus;
 import com.example.paymentgateway.common.enums.UserRole;
 import com.example.paymentgateway.common.exceptions.DuplicateResourceException;
+import com.example.paymentgateway.common.exceptions.ResourceNotFoundException;
+import com.example.paymentgateway.merchant.dto.request.LoginRequest;
 import com.example.paymentgateway.merchant.dto.request.MerchantSignupRequest;
+import com.example.paymentgateway.merchant.dto.response.LoginResponse;
 import com.example.paymentgateway.merchant.dto.response.MerchantResponse;
 import com.example.paymentgateway.merchant.entity.AppUser;
 import com.example.paymentgateway.merchant.entity.Merchant;
@@ -13,6 +16,7 @@ import com.example.paymentgateway.merchant.repository.MerchantRepository;
 import com.example.paymentgateway.merchant.security.JwtUtil;
 import com.example.paymentgateway.merchant.service.AuthService;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -48,12 +52,27 @@ public class AuthServiceImpl implements AuthService {
         AppUser appUser = AppUser.builder()//in the table of app user,role or app user = customer or owner
                 .email(request.email())
                 .merchant(merchant)
-                .passwordHash(request.password()) // TODO: encrypt using Bcrypt
+                .passwordHash(passwordEncoder.encode(request.password()))
                 .role(UserRole.OWNER)
                 .build();
         appUserRepository.save(appUser);
 // ** see the return statement to know what the flow is doing,like here
         return merchantMapper.toResponse(merchant);
+    }
+
+    @Override
+    public LoginResponse login(LoginRequest request) {
+
+        authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(request.email(), request.password())
+        );
+
+        AppUser appUser = appUserRepository.findByEmail(request.email())
+                .orElseThrow(() -> new ResourceNotFoundException("User", request.email()));
+
+        String token = jwtUtil.generateAccessToken(request.email(), appUser.getMerchant().getId(), appUser.getRole().toString());
+
+        return new LoginResponse(token);
     }
 }
 /*Merchant table
