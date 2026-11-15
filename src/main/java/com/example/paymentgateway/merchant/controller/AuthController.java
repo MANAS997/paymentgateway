@@ -25,5 +25,11 @@ public class AuthController {
                 authService.signup(request)
         );
     }
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(@RequestBody @Valid LoginRequest request) {
+        return ResponseEntity.status(HttpStatus.OK).body(
+                authService.login(request)
+        );
+    }
 
 }

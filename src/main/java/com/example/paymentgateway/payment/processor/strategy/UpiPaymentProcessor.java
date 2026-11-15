@@ -4,7 +4,10 @@ import com.example.paymentgateway.common.util.RandomizerUtil;
 import com.example.paymentgateway.payment.processor.PaymentProcessor;
 import com.example.paymentgateway.payment.processor.dto.PaymentProcessorRequest;
 import com.example.paymentgateway.payment.processor.dto.PaymentProcessorResponse;
+import org.springframework.stereotype.Component;
 
+
+@Component
 public class UpiPaymentProcessor implements PaymentProcessor {
 
     @Override

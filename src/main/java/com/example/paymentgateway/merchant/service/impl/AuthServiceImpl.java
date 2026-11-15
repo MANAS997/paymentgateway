@@ -10,7 +10,10 @@ import com.example.paymentgateway.merchant.entity.Merchant;
 import com.example.paymentgateway.merchant.mapper.MerchantMapper;
 import com.example.paymentgateway.merchant.repository.AppUserRepository;
 import com.example.paymentgateway.merchant.repository.MerchantRepository;
+import com.example.paymentgateway.merchant.security.JwtUtil;
 import com.example.paymentgateway.merchant.service.AuthService;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +27,9 @@ public class AuthServiceImpl implements AuthService {
     private final AppUserRepository appUserRepository;
     private final MerchantRepository merchantRepository;
     private final MerchantMapper merchantMapper;
+    private final PasswordEncoder passwordEncoder;
+    private final AuthenticationManager authenticationManager;
+    private final JwtUtil jwtUtil;
 
     @Override
     @Transactional
