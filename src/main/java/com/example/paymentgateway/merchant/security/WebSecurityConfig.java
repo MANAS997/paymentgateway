@@ -15,7 +15,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-@Configuration
+@Configuration//tells spring that the class contains beans and to have them in application context
 @RequiredArgsConstructor
 public class WebSecurityConfig {
 

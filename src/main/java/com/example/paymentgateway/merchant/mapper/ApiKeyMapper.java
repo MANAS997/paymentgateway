@@ -15,3 +15,6 @@ public interface ApiKeyMapper {
 
     List<ApiKeyResponse> toResponseList(List<ApiKey> apiKeyList);
 }
+
+//implicit mapping : when field name is same in source and target
+//explicit mapping: @mapping: when the field name is different in source and target file.
