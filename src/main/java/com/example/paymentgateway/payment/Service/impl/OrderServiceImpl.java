@@ -4,6 +4,7 @@ import com.example.paymentgateway.common.enums.OrderStatus;
 import com.example.paymentgateway.common.exceptions.BusinessRuleViolationException;
 import com.example.paymentgateway.common.exceptions.DuplicateResourceException;
 import com.example.paymentgateway.common.exceptions.ResourceNotFoundException;
+import com.example.paymentgateway.merchant.service.CustomerService;
 import com.example.paymentgateway.payment.Service.OrderService;
 import com.example.paymentgateway.payment.dto.request.CreateOrderRequest;
 import com.example.paymentgateway.payment.dto.response.OrderResponse;
@@ -34,6 +35,7 @@ public class OrderServiceImpl implements OrderService {
     private final PaymentRepository paymentRepository;
     private final PaymentMapper paymentMapper;
     private final OrderMapper orderMapper;
+    private final CustomerService customerService;
 
     @Value("${payment.order.default-order-expiry-minutes:30}")
     private int defaultOrderExpiryMinutes;
@@ -45,12 +47,21 @@ public class OrderServiceImpl implements OrderService {
             throw new DuplicateResourceException("ORDER_RECEIPT_DUPLICATE", "Order with receipt already exists: " + request.receipt());
         }
 
+        UUID customerId = null;
+        if (request.customer() != null) {
+            customerId = customerService.findOrCreate(merchantId,
+                    request.customer().email(),
+                    request.customer().name(),
+                    request.customer().phone()
+            );
+        }
         OrderRecord order = OrderRecord.builder()
                 .receipt(request.receipt())
                 .amount(request.amount())
                 .notes(request.notes())
 
                 .merchantId(merchantId)
+                .customerId(customerId)
                 .orderStatus(OrderStatus.CREATED)
                 .expiresAt(request.expiresAt() != null ? request.expiresAt() :
                         LocalDateTime.now().plusMinutes(defaultOrderExpiryMinutes))

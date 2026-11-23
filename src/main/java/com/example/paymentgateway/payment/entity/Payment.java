@@ -36,6 +36,9 @@ public class Payment extends BaseEntity {
     @Column(nullable = false)
     private UUID merchantId;
 
+    @Column(name = "customer_id")
+    private UUID customerId;
+
     @Embedded
     private Money amount;
 
