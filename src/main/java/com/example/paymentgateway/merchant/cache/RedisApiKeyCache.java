@@ -54,3 +54,15 @@ public class RedisApiKeyCache implements ApiKeyCache {
         stringRedisTemplate.delete(PREFIX+keyId);
     }
 }
+/*
+Redis CLI                     Spring Data Redis
+
+SET key value          opsForValue().set(key, value)
+
+GET key                    opsForValue().get(key)
+
+INCR key                      opsForValue().increment(key)
+
+DECR key                  opsForValue().decrement(key)
+
+*/
