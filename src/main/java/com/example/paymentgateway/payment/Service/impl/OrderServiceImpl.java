@@ -1,5 +1,6 @@
 package com.example.paymentgateway.payment.Service.impl;
 
+import com.example.paymentgateway.common.enums.EventAggregateType;
 import com.example.paymentgateway.common.enums.OrderStatus;
 import com.example.paymentgateway.common.exceptions.BusinessRuleViolationException;
 import com.example.paymentgateway.common.exceptions.DuplicateResourceException;
@@ -13,6 +14,7 @@ import com.example.paymentgateway.payment.entity.OrderRecord;
 import com.example.paymentgateway.payment.entity.Payment;
 import com.example.paymentgateway.payment.mapper.OrderMapper;
 import com.example.paymentgateway.payment.mapper.PaymentMapper;
+import com.example.paymentgateway.payment.outbox.OutboxEventPublisher;
 import com.example.paymentgateway.payment.repository.OrderRepository;
 import com.example.paymentgateway.payment.repository.PaymentRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -36,6 +39,7 @@ public class OrderServiceImpl implements OrderService {
     private final PaymentMapper paymentMapper;
     private final OrderMapper orderMapper;
     private final CustomerService customerService;
+    private final OutboxEventPublisher eventPublisher;
 
     @Value("${payment.order.default-order-expiry-minutes:30}")
     private int defaultOrderExpiryMinutes;
@@ -69,7 +73,16 @@ public class OrderServiceImpl implements OrderService {
 
         order = orderRepository.save(order);
 
-// TODO:        publish kafka event about order creation
+//  publish kafka event about order creation
+
+        eventPublisher.publish(EventAggregateType.ORDER, order.getId(), "ORDER_CREATED",
+                Map.of("orderId", order.getId(),
+                        "merchantId", merchantId.toString(),
+                        "orderStatus", order.getOrderStatus().name(),
+                        "amountUnits", order.getAmount().getAmountUnits(),
+                        "amountCurrency", order.getAmount().getCurrency()
+                )
+        );
 
         return orderMapper.toResponse(order);
     }
@@ -94,6 +107,16 @@ public class OrderServiceImpl implements OrderService {
 
         order.setOrderStatus(OrderStatus.CANCELLED);
         order = orderRepository.save(order);
+
+        eventPublisher.publish(EventAggregateType.ORDER, order.getId(), "ORDER_CANCELLED",
+                Map.of("orderId", order.getId(),
+                        "merchantId", merchantId.toString(),
+                        "orderStatus", order.getOrderStatus().name(),
+                        "amountUnits", order.getAmount().getAmountUnits(),
+                        "amountCurrency", order.getAmount().getCurrency()
+                )
+        );
+
 
         return orderMapper.toResponse(order);
     }
