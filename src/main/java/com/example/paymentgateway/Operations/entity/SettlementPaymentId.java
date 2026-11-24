@@ -2,10 +2,16 @@ package com.example.paymentgateway.Operations.entity;
 
 import com.example.paymentgateway.common.entity.BaseEntity;
 import jakarta.persistence.Embeddable;
+import lombok.*;
 
 import java.util.UUID;
 
 @Embeddable//this class attributes can be used in other class
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@EqualsAndHashCode
 public class SettlementPaymentId  {
 
     private UUID settlementId;

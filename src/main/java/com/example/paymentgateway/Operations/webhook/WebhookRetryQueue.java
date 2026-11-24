@@ -1,9 +1,11 @@
 package com.example.paymentgateway.Operations.webhook;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations;
+import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -12,6 +14,8 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static org.aspectj.bridge.Version.getTime;
+@Slf4j
+@Component
 @RequiredArgsConstructor
 public class WebhookRetryQueue {
 
@@ -24,6 +28,7 @@ public class WebhookRetryQueue {
     public void enqueue(UUID webhookEventId, LocalDateTime retryAt) {
         long time = getTime(retryAt);
         redisTemplate.opsForZSet().add(key, webhookEventId.toString(), time);
+        log.info("Enqueued a webhook event with id: {}", webhookEventId);
     }
     public Set<UUID> pollDue(int limit ) {//limit ==batch size
         long now = getTime(LocalDateTime.now());

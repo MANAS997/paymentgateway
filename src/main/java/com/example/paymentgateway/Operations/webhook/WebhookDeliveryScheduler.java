@@ -4,6 +4,8 @@ package com.example.paymentgateway.Operations.webhook;
 import com.example.paymentgateway.Operations.entity.WebhookEvent;
 import com.example.paymentgateway.Operations.repository.WebhookEventRepository;
 import com.example.paymentgateway.common.enums.WebhookEventStatus;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,6 +16,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 @Slf4j
 @Component
@@ -22,6 +26,19 @@ public class WebhookDeliveryScheduler {
 
     private final WebhookRetryQueue retryQueue;
     private final WebhookEventRepository webhookEventRepository;
+    private final WebhookDeliverExecutor deliverExecutor;
+
+    private ExecutorService virtualThreadExecutor;
+
+    @PostConstruct
+    void init() {
+        virtualThreadExecutor = Executors.newVirtualThreadPerTaskExecutor();
+    }
+
+    @PreDestroy
+    void shutdown() {
+        virtualThreadExecutor.shutdown();
+    }
 
     @Value("${app.webhook.delivery.poll-batch-size:100}")
     private int batchSize = 100;

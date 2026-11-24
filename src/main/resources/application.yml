@@ -22,7 +22,7 @@ spring:
 kafka:
   bootstrap-servers: ${KAFKA_BROKERS:localhost:29092}
   producer:
-    acks: all
+    acks: manual #we get to decide when kafka message is considered processed, it does not get commited automatically
     key-serializer: org.apache.kafka.common.serialization.StringSerializer
     value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
     properties:
@@ -40,7 +40,9 @@ kafka:
       spring.json.trusted.packages: "com.codingshuttle.razorpay.*"
       spring.json.use.type.headers: false
       spring.json.value.default.type: java.util.LinkedHashMap
-
+  threads:
+    virtual:
+      enabled: trueq
 
 vault:
    master-key: NqcfbJG1zkOfBsNF/wPmlLA7aaOvh9RCHTYYgY/9A2Q=

@@ -3,7 +3,7 @@ package com.example.paymentgateway.merchant.service.impl;
 import com.example.paymentgateway.common.dto.WebhookTarget;
 import com.example.paymentgateway.common.exceptions.ResourceNotFoundException;
 import com.example.paymentgateway.common.util.RandomizerUtil;
-import com.example.paymentgateway.merchant.api.MerchantWebhookApi;
+
 import com.example.paymentgateway.merchant.dto.request.UpdateWebhookConfigRequest;
 import com.example.paymentgateway.merchant.dto.response.WebhookConfigResponse;
 import com.example.paymentgateway.merchant.entity.Merchant;
@@ -27,7 +27,7 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class WebhookConfigServiceImpl implements WebhookConfigService, MerchantWebhookApi {
+public class WebhookConfigServiceImpl implements WebhookConfigService {
 
     private final MerchantRepository merchantRepository;
     private final WebhookConfigRepository merchantWebhookConfigRepository;
@@ -95,15 +95,5 @@ public class WebhookConfigServiceImpl implements WebhookConfigService, MerchantW
                 .orElseThrow(() -> new ResourceNotFoundException("MerchantWebhookConfig", configId));
     }
 
-    @Override
-    public List<WebhookTarget> getActiveConfigsForEvent(UUID merchantId, String eventType) {
-        return merchantWebhookConfigRepository.findByMerchant_IdAndEnabledTrue(merchantId).stream()
-                .filter(config -> config.isSubscribedTo(eventType))
-                .map(config -> {
-                    byte[] decryptedSecretBytes = bytesEncryptor.decrypt(config.getWebhookSecret().getBytes(StandardCharsets.UTF_8));
-                    return new WebhookTarget(config.getId(), config.getTargetUrl(),
-                            new String(decryptedSecretBytes, StandardCharsets.UTF_8));
-                })
-                .toList();
-    }
+
 }

@@ -45,7 +45,7 @@ public class WebhookEvent extends BaseEntity {
     private WebhookEventStatus status;
 
     @Column(nullable = false)
-    @Builder.Default
+    @Builder.Default//without builder default lombok's builder would initialize the value to null
     private Integer attempts = 0;
 
     private LocalDateTime nextRetryAt;
