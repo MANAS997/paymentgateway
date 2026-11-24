@@ -1,0 +1,20 @@
+package com.example.paymentgateway.merchant.service;
+
+import com.example.paymentgateway.merchant.dto.request.UpdateWebhookConfigRequest;
+import com.example.paymentgateway.merchant.dto.response.WebhookConfigResponse;
+import jakarta.validation.Valid;
+
+import java.util.List;
+import java.util.UUID;
+
+public interface WebhookConfigService {
+    WebhookConfigResponse create(UUID merchantId, UpdateWebhookConfigRequest request);
+
+    List<WebhookConfigResponse> list(UUID merchantId);
+
+    WebhookConfigResponse getById(UUID merchantId, UUID id);
+
+    WebhookConfigResponse update(UUID merchantId, UUID id,  UpdateWebhookConfigRequest request);
+
+    void delete(UUID merchantId, UUID id);
+}
